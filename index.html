@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UDC Inspector Challenge</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .game-box {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .header-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .score-display {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .score-display span {
+      color: #667eea;
+      font-size: 24px;
+    }
+
+    .category-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .category-btn {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .category-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .category-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .difficulty-selector {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .difficulty-selector label {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .difficulty-btn {
+      padding: 8px 16px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .difficulty-btn:hover {
+      border-color: #667eea;
+    }
+
+    .difficulty-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    hr {
+      margin: 20px 0;
+      border: none;
+      border-top: 2px solid #eee;
+    }
+
+    .question-container {
+      min-height: 100px;
+      margin-bottom: 25px;
+    }
+
+    h2 {
+      color: #333;
+      font-size: 20px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .difficulty-badge.easy {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .difficulty-badge.medium {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .difficulty-badge.hard {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    #answers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    button.answer-btn {
+      padding: 14px 18px;
+      text-align: left;
+      background: #f5f5f5;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      color: #333;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    button.answer-btn:hover:not(:disabled) {
+      border-color: #667eea;
+      background: #f0f0ff;
+    }
+
+    button.answer-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .answer-btn.correct {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+
+    .answer-btn.wrong {
+      background: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+
+    #feedback {
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    #feedback.correct-msg {
+      color: #155724;
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+    }
+
+    #feedback.wrong-msg {
+      color: #721c24;
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+    }
+
+    #explanation {
+      background: #e7f3ff;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+      margin-bottom: 20px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    button.action-btn.primary {
+      background: #667eea;
+      color: white;
+    }
+
+    button.action-btn.primary:hover {
+      background: #5568d3;
+    }
+
+    button.action-btn.secondary {
+      background: #f0f0f0;
+      color: #333;
+      border: 2px solid #ddd;
+    }
+
+    button.action-btn.secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .game-over {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .game-over h2 {
+      font-size: 32px;
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+
+    .final-score {
+      font-size: 48px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 20px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 25px 0;
+      text-align: center;
+    }
+
+    .stat-item {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .percentage-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px auto;
+      font-size: 36px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .percentage-ring.excellent {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .percentage-ring.good {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .percentage-ring.average {
+      background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    .percentage-ring.poor {
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .quiz-mode {
+      min-height: 600px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #eee;
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s ease;
+    }
+
+    .question-counter {
+      color: #999;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game-box">
+    <h1>🏗️ UDC Inspector Challenge</h1>
+
+    <!-- Start Screen -->
+    <div id="startScreen" class="hidden">
+      <div style="text-align: center; padding: 40px 0;">
+        <h2 style="color: #333; font-size: 24px; margin-bottom: 20px;">Welcome to the UDC Inspector Challenge!</h2>
+        <p style="color: #666; margin-bottom: 30px; line-height: 1.8;">
+          Test your knowledge of Uniform Dwelling Code standards across multiple categories.
+          <br>Select your difficulty level and get started.
+        </p>
+        
+        <div class="difficulty-selector" style="justify-content: center; margin-bottom: 30px;">
+          <label>Select Difficulty:</label>
+          <button class="difficulty-btn active" onclick="setStartDifficulty('easy')">Easy</button>
+          <button class="difficulty-btn" onclick="setStartDifficulty('medium')">Medium</button>
+          <button class="difficulty-btn" onclick="setStartDifficulty('hard')">Hard</button>
+        </div>
+
+        <button class="action-btn primary" onclick="startQuiz()" style="width: 100%; padding: 16px;">Start Quiz</button>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen">
+      <div class="header-info">
+        <div class="score-display">Score: <span id="score">0</span></div>
+        <div class="score-display">Questions: <span id="questionCount">0</span>/<span id="totalQuestions">0</span></div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+      </div>
+
+      <div class="category-badges" id="categoryBadges"></div>
+
+      <div class="difficulty-selector">
+        <label>Difficulty:</label>
+        <button class="difficulty-btn active" id="diffEasy" onclick="setDifficulty('easy')">Easy</button>
+        <button class="difficulty-btn" id="diffMedium" onclick="setDifficulty('medium')">Medium</button>
+        <button class="difficulty-btn" id="diffHard" onclick="setDifficulty('hard')">Hard</button>
+      </div>
+
+      <hr>
+
+      <div class="question-container">
+        <div class="question-counter">
+          <span id="currentQuestionNum">1</span> / <span id="totalQuestionsNum">0</span>
+        </div>
+        <h2 id="question">Question will appear here</h2>
+      </div>
+
+      <div id="answers"></div>
+
+      <div id="feedback"></div>
+      <div id="explanation"></div>
+
+      <div class="button-group">
+        <button class="action-btn primary" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next Question</button>
+        <button class="action-btn secondary" id="endBtn" onclick="endQuiz()">End Quiz</button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="hidden">
+      <div class="game-over">
+        <h2>Quiz Complete! 🎉</h2>
+        <div class="percentage-ring" id="percentageRing"></div>
+        <div class="final-score"><span id="finalScore">0</span>/<span id="finalTotal">0</span></div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">Correct Answers</div>
+            <div class="stat-value"><span id="correctCount">0</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Accuracy</div>
+            <div class="stat-value"><span id="accuracyPercent">0</span>%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Difficulty</div>
+            <div class="stat-value" id="finalDifficulty">Medium</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Questions</div>
+            <div class="stat-value"><span id="questionsAttempted">0</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+          <button class="action-btn primary" onclick="resetQuiz()" style="width: 100%; padding: 14px;">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // Building - Easy
+      {
+        category: "Building",
+        difficulty: "easy",
+        question: "How many risers typically require a handrail on a stairway?",
+        answers: [
+          "Two or more risers",
+          "Three or more risers",
+          "Four or more risers",
+          "Five or more risers"
+        ],
+        correct: 1,
+        explanation: "Under UDC provisions, stairways with three or more risers typically require a handrail for safety."
+      },
+      {
+        category: "Building",
+        difficulty: "easy",
+        question: "What is the primary purpose of a foundation inspection?",
+        answers: [
+          "To paint the basement",
+          "To ensure structural integrity and prevent water intrusion",
+          "To install decorations",
+          "To measure room size"
+        ],
+        correct: 1,
+        explanation: "Foundation inspections ensure the structure is sound, properly supports the building, and is protected from water damage."
+      },
+      {
+        category: "Building",
+        difficulty: "easy",
+        question: "Which SPS chapter covers dwelling construction standards?",
+        answers: [
+          "SPS 320",
+          "SPS 321",
+          "SPS 323",
+          "SPS 325"
+        ],
+        correct: 1,
+        explanation: "SPS 321 is the main UDC construction chapter for one- and two-family dwellings."
+      },
+      {
+        category: "Building",
+        difficulty: "easy",
+        question: "What is the minimum ceiling height in most habitable rooms?",
+        answers: [
+          "7 feet",
+          "7.5 feet",
+          "8 feet",
+          "8.5 feet"
+        ],
+        correct: 0,
+        explanation: "Most habitable rooms require a minimum ceiling height of 7 feet from floor to ceiling."
+      },
+      {
+        category: "Building",
+        difficulty: "easy",
+        question: "What type of material is typically used for roof shingles in Wisconsin?",
+        answers: [
+          "Thatch",
+          "Asphalt or architectural shingles",
+          "Copper only",
+          "Lead"
+        ],
+        correct: 1,
+        explanation: "Asphalt and architectural shingles are the most common and code-approved roofing materials for dwellings."
+      },
+
+      // Building - Medium
+      {
+        category: "Building",
+        difficulty: "medium",
+        question: "A basement foundation wall shows significant cracking and inward bowing. What should be required?",
+        answers: [
+          "Paint the wall to hide it",
+          "Structural repair or evaluation by a qualified engineer",
+          "Install paneling to cover it",
+          "No action needed"
+        ],
+        correct: 1,
+        explanation: "Structural defects like cracking and bowing require professional evaluation and repair to maintain the building's integrity."
+      },
+      {
+        category: "Building",
+        difficulty: "medium",
+        question: "What is the minimum required live load capacity for residential floors?",
+        answers: [
+          "20 PSF",
+          "40 PSF",
+          "60 PSF",
+          "80 PSF"
+        ],
+        correct: 1,
+        explanation: "Residential floors typically require a minimum live load capacity of 40 PSF (pounds per square foot)."
+      },
+      {
+        category: "Building",
+        difficulty: "medium",
+        question: "What is the maximum allowable deflection for residential floor joists?",
+        answers: [
+          "L/180",
+          "L/240",
+          "L/360",
+          "L/600"
+        ],
+        correct: 2,
+        explanation: "Floor joists should not deflect more than L/360 (length divided by 360) to maintain adequate floor stiffness."
+      },
+      {
+        category: "Building",
+        difficulty: "medium",
+        question: "What is required at the intersection of a roof and exterior wall?",
+        answers: [
+          "Nothing special",
+          "Proper flashing to prevent water intrusion",
+          "Just caulk",
+          "Paint"
+        ],
+        correct: 1,
+        explanation: "Proper flashing at roof-to-wall intersections is critical to prevent water leaks and structural damage."
+      },
+      {
+        category: "Building",
+        difficulty: "medium",
+        question: "What is the minimum width for residential doorways?",
+        answers: [
+          "28 inches",
+          "30 inches",
+          "32 inches",
+          "36 inches"
+        ],
+        correct: 2,
+        explanation: "Standard residential doorways must be at least 32 inches wide for proper clearance and accessibility."
+      },
+
+      // Building - Hard
+      {
+        category: "Building",
+        difficulty: "hard",
+        question: "What is the maximum unsupported span for a 2x4 floor joist at 16\" on center with 40 PSF live load?",
+        answers: [
+          "7 feet",
+          "8 feet",
+          "9 feet 6 inches",
+          "11 feet"
+        ],
+        correct: 2,
+        explanation: "Span calculations depend on species, grade, and spacing. A 2x4 Grade 2 SPF at 16\" O.C. supports approximately 9'6\" for residential use."
+      },
+      {
+        category: "Building",
+        difficulty: "hard",
+        question: "What R-value insulation is typically required for residential attics in Wisconsin?",
+        answers: [
+          "R-19",
+          "R-30",
+          "R-38",
+          "R-49"
+        ],
+        correct: 2,
+        explanation: "Wisconsin's climate zone typically requires R-38 attic insulation for energy efficiency and code compliance."
+      },
+      {
+        category: "Building",
+        difficulty: "hard",
+        question: "What is the maximum allowable height for a basement window well?",
+        answers: [
+          "24 inches above grade",
+          "36 inches above grade",
+          "48 inches above grade",
+          "60 inches above grade"
+        ],
+        correct: 1,
+        explanation: "Basement window wells typically have a maximum height of 36 inches above grade for escape and rescue purposes."
+      },
+      {
+        category: "Building",
+        difficulty: "hard",
+        question: "What type of footings are required below the frost line in Wisconsin?",
+        answers: [
+          "12 inches deep",
+          "24 inches deep",
+          "Below frost line (typically 36-48 inches minimum)",
+          "6 inches deep"
+        ],
+        correct: 2,
+        explanation: "Wisconsin's frost line varies by location but typically requires footings 36-48 inches below grade to prevent frost heave."
+      },
+      {
+        category: "Building",
+        difficulty: "hard",
+        question: "What is the maximum allowable attic access size?",
+        answers: [
+          "18x24 inches",
+          "22x30 inches",
+          "24x36 inches",
+          "30x40 inches"
+        ],
+        correct: 1,
+        explanation: "Attic access openings typically have a maximum size of 22x30 inches to prevent excessive heat loss."
+      },
+
+      // HVAC - Easy
+      {
+        category: "HVAC",
+        difficulty: "easy",
+        question: "Which SPS chapter covers HVAC requirements?",
+        answers: [
+          "SPS 321",
+          "SPS 322",
+          "SPS 323",
+          "SPS 327"
+        ],
+        correct: 2,
+        explanation: "SPS 323 covers heating, ventilating, and air conditioning requirements for dwellings."
+      },
+      {
+        category: "HVAC",
+        difficulty: "easy",
+        question: "Where should dryer exhaust terminate?",
+        answers: [
+          "Into the attic",
+          "Into a crawlspace",
+          "Outdoors through a duct",
+          "Into the basement"
+        ],
+        correct: 2,
+        explanation: "Dryer exhaust must be vented outdoors to prevent moisture and lint from accumulating in conditioned spaces."
+      },
+      {
+        category: "HVAC",
+        difficulty: "easy",
+        question: "What is the primary purpose of combustion air in fuel-burning appliances?",
+        answers: [
+          "To cool the appliance",
+          "To provide oxygen for safe combustion",
+          "To reduce noise",
+          "To increase energy efficiency"
+        ],
+        correct: 1,
+        explanation: "Combustion air provides the oxygen needed for fuel-burning appliances to operate safely and efficiently."
+      },
+      {
+        category: "HVAC",
+        difficulty: "easy",
+        question: "What device prevents carbon monoxide from entering a home?",
+        answers: [
+          "A furnace filter",
+          "Proper venting and chimney design",
+          "An air freshener",
+          "Weatherstripping"
+        ],
+        correct: 1,
+        explanation: "Proper venting, chimney design, and regular maintenance prevent carbon monoxide from accumulating indoors."
+      },
+      {
+        category: "HVAC",
+        difficulty: "easy",
+        question: "How often should furnace filters be changed?",
+        answers: [
+          "Every month",
+          "Every 3-6 months",
+          "Every year",
+          "Never"
+        ],
+        correct: 1,
+        explanation: "Furnace filters should be changed every 3-6 months to maintain efficiency and air quality."
+      },
+
+      // HVAC - Medium
+      {
+        category: "HVAC",
+        difficulty: "medium",
+        question: "What is the minimum clearance required above a furnace for maintenance?",
+        answers: [
+          "12 inches",
+          "18 inches",
+          "24 inches",
+          "36 inches"
+        ],
+        correct: 2,
+        explanation: "Furnaces typically require 24 inches of clearance above for safe access and maintenance procedures."
+      },
+      {
+        category: "HVAC",
+        difficulty: "medium",
+        question: "A fuel-burning appliance is installed in a tight space. What is the primary concern?",
+        answers: [
+          "It uses too much electricity",
+          "Insufficient combustion air supply",
+          "The room is too small visually",
+          "It will be too loud"
+        ],
+        correct: 1,
+        explanation: "Confined installations must have adequate combustion air to prevent incomplete combustion and carbon monoxide buildup."
+      },
+      {
+        category: "HVAC",
+        difficulty: "medium",
+        question: "What is the maximum duct length before a dryer exhaust requires a booster fan?",
+        answers: [
+          "8 feet",
+          "16 feet",
+          "25 feet",
+          "35 feet"
+        ],
+        correct: 2,
+        explanation: "Dryer ducts over 25 feet generally require a booster fan to ensure adequate exhaust flow and prevent lint accumulation."
+      },
+      {
+        category: "HVAC",
+        difficulty: "medium",
+        question: "What type of damper should be used in a chimney to prevent back-drafting?",
+        answers: [
+          "A single-acting damper",
+          "A barometric damper",
+          "No damper needed",
+          "A fixed damper"
+        ],
+        correct: 1,
+        explanation: "Barometric dampers help maintain proper draft and prevent back-drafting in chimney systems."
+      },
+      {
+        category: "HVAC",
+        difficulty: "medium",
+        question: "What is the minimum ductwork insulation R-value in unconditioned spaces?",
+        answers: [
+          "R-3",
+          "R-4",
+          "R-6",
+          "R-8"
+        ],
+        correct: 2,
+        explanation: "Ductwork in unconditioned spaces should be insulated to at least R-6 to prevent heat loss and condensation."
+      },
+
+      // HVAC - Hard
+      {
+        category: "HVAC",
+        difficulty: "hard",
+        question: "What is the proper method for calculating heating capacity (BTU) for a residential space?",
+        answers: [
+          "Guess based on room size",
+          "Use Manual J calculation with climate, insulation, and air leakage data",
+          "Always install 50,000 BTU",
+          "Look at the neighbor's system"
+        ],
+        correct: 1,
+        explanation: "Proper heating load calculations use Manual J methodology, considering climate zone, insulation, air leakage, and other factors."
+      },
+      {
+        category: "HVAC",
+        difficulty: "hard",
+        question: "What is the minimum CFM (cubic feet per minute) for bathroom exhaust ventilation?",
+        answers: [
+          "20 CFM",
+          "50 CFM",
+          "75 CFM",
+          "100 CFM"
+        ],
+        correct: 1,
+        explanation: "Bathrooms require a minimum of 50 CFM of exhaust ventilation to adequately remove moisture."
+      },
+      {
+        category: "HVAC",
+        difficulty: "hard",
+        question: "What is the proper air handler plenum return duct size for a 1000 CFM system?",
+        answers: [
+          "8x10 inches",
+          "10x20 inches",
+          "16x20 inches",
+          "20x24 inches"
+        ],
+        correct: 2,
+        explanation: "Return ductwork should be sized for approximately 600-800 feet per minute face velocity; a 1000 CFM system requires about 16x20 inches."
+      },
+      {
+        category: "HVAC",
+        difficulty: "hard",
+        question: "What is the maximum vertical rise allowed for a dryer exhaust duct without additional support?",
+        answers: [
+          "5 feet",
+          "10 feet",
+          "15 feet",
+          "20 feet"
+        ],
+        correct: 1,
+        explanation: "Dryer exhaust ducts can typically rise up to 10 feet vertically before requiring additional support or fan assistance."
+      },
+
+      // Roofing - Easy
+      {
+        category: "Roofing",
+        difficulty: "easy",
+        question: "What is the minimum roof pitch typically required for asphalt shingles?",
+        answers: [
+          "2:12",
+          "3:12",
+          "4:12",
+          "6:12"
+        ],
+        correct: 1,
+        explanation: "Asphalt shingles typically require a minimum 3:12 pitch (3 inches of rise per 12 inches of run) for proper water drainage."
+      },
+      {
+        category: "Roofing",
+        difficulty: "easy",
+        question: "What is the purpose of roof underlayment?",
+        answers: [
+          "To add color to the roof",
+          "To provide secondary weather protection",
+          "To make the roof lighter",
+          "To reduce noise"
+        ],
+        correct: 1,
+        explanation: "Roof underlayment provides secondary protection against water intrusion if shingles fail or are damaged."
+      },
+      {
+        category: "Roofing",
+        difficulty: "easy",
+        question: "How much clearance should gutters have from the fascia?",
+        answers: [
+          "1/2 inch",
+          "1 inch",
+          "2 inches",
+          "3 inches"
+        ],
+        correct: 0,
+        explanation: "Gutters should have approximately 1/2 inch clearance from the fascia board to allow proper water flow."
+      },
+      {
+        category: "Roofing",
+        difficulty: "easy",
+        question: "What is the typical lifespan of asphalt shingles?",
+        answers: [
+          "5-10 years",
+          "10-15 years",
+          "15-25 years",
+          "30-40 years"
+        ],
+        correct: 2,
+        explanation: "Quality asphalt shingles typically last 15-25 years depending on climate, maintenance, and material quality."
+      },
+      {
+        category: "Roofing",
+        difficulty: "easy",
+        question: "What should be checked at the roof penetrations (chimneys, vents)?",
+        answers: [
+          "Color of the flashing",
+          "Proper flashing and sealing to prevent leaks",
+          "Height of the vent",
+          "Material of the penetration"
+        ],
+        correct: 1,
+        explanation: "Flashing at roof penetrations must be properly installed and sealed to prevent water intrusion and leaks."
+      },
+
+      // Roofing - Medium
+      {
+        category: "Roofing",
+        difficulty: "medium",
+        question: "What is the proper overhang for residential eaves?",
+        answers: [
+          "6 inches minimum",
+          "12 inches minimum",
+          "18 inches minimum",
+          "24 inches minimum"
+        ],
+        correct: 1,
+        explanation: "Residential eaves typically require a minimum 12-inch overhang to protect walls and foundations from water damage."
+      },
+      {
+        category: "Roofing",
+        difficulty: "medium",
+        question: "What type of valley flashing is most durable?",
+        answers: [
+          "Copper",
+          "Aluminum",
+          "Galvanized steel",
+          "Plastic"
+        ],
+        correct: 0,
+        explanation: "Copper valley flashing is the most durable and longest-lasting option, though more expensive than other materials."
+      },
+      {
+        category: "Roofing",
+        difficulty: "medium",
+        question: "What is the minimum slope for water to drain from a flat roof?",
+        answers: [
+          "1/8 inch per foot",
+          "1/4 inch per foot",
+          "1/2 inch per foot",
+          "1 inch per foot"
+        ],
+        correct: 1,
+        explanation: "Flat or low-slope roofs require a minimum slope of 1/4 inch per foot to ensure proper water drainage."
+      },
+      {
+        category: "Roofing",
+        difficulty: "medium",
+        question: "How should roof vents be installed relative to the roof line?",
+        answers: [
+          "Flush with the roof",
+          "Properly sealed with flashing and extends above the roof surface",
+          "Cut holes only, no flashing needed",
+          "Below the roof surface"
+        ],
+        correct: 1,
+        explanation: "Roof vents must be properly flashed and extend above the roof surface to prevent water intrusion."
+      },
+      {
+        category: "Roofing",
+        difficulty: "medium",
+        question: "What is the maximum exposure for asphalt shingles?",
+        answers: [
+          "4 inches",
+          "5 inches",
+          "6 inches",
+          "7 inches"
+        ],
+        correct: 2,
+        explanation: "Standard asphalt shingles have a maximum weather exposure of 5-6 inches, depending on the shingle type."
+      },
+
+      // Roofing - Hard
+      {
+        category: "Roofing",
+        difficulty: "hard",
+        question: "What is the proper installation method for ice and water shield underlayment?",
+        answers: [
+          "Only at gutter edges",
+          "Entire roof surface with 6-inch overlaps",
+          "Valley only",
+          "Not needed in modern construction"
+        ],
+        correct: 1,
+        explanation: "Ice and water shield should be installed over the entire roof with proper overlaps and adhesion for maximum protection."
+      },
+      {
+        category: "Roofing",
+        difficulty: "hard",
+        question: "What is the recommended nail placement on asphalt shingles?",
+        answers: [
+          "1 inch above the slots",
+          "1/2 inch above the slots",
+          "Through the slots",
+          "2 inches above the slots"
+        ],
+        correct: 0,
+        explanation: "Nails should be placed approximately 1 inch above the shingle slots for optimal holding and performance."
+      },
+      {
+        category: "Roofing",
+        difficulty: "hard",
+        question: "What is the typical attic ventilation ratio for residential roofs?",
+        answers: [
+          "1:150",
+          "1:300",
+          "1:600",
+          "1:1000"
+        ],
+        correct: 2,
+        explanation: "The recommended attic ventilation ratio is 1:600 (1 square foot of ventilation per 600 square feet of attic space)."
+      },
+      {
+        category: "Roofing",
+        difficulty: "hard",
+        question: "What is the proper fastener for roof sheathing in high-wind areas?",
+        answers: [
+          "Staples only",
+          "Ring-shank nails spaced 6 inches on center",
+          "Regular nails spaced 12 inches on center",
+          "Screws only"
+        ],
+        correct: 1,
+        explanation: "High-wind areas require ring-shank nails spaced 6 inches on center for superior holding power."
+      },
+
+      // Insulation & Ventilation - Easy
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "easy",
+        question: "What does R-value measure?",
+        answers: [
+          "Color of insulation",
+          "Thermal resistance to heat flow",
+          "Weight of insulation",
+          "Cost of materials"
+        ],
+        correct: 1,
+        explanation: "R-value measures thermal resistance; higher R-values provide better insulation performance."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "easy",
+        question: "What is the primary purpose of attic ventilation?",
+        answers: [
+          "To heat the attic",
+          "To cool the attic and remove moisture",
+          "To make noise",
+          "To provide storage space"
+        ],
+        correct: 1,
+        explanation: "Attic ventilation helps control temperature, remove moisture, and extend roof and framing life."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "easy",
+        question: "What type of insulation should NOT be used in crawlspaces?",
+        answers: [
+          "Fiberglass batts",
+          "Rigid foam board",
+          "Loose-fill cellulose",
+          "All are acceptable with proper installation"
+        ],
+        correct: 2,
+        explanation: "Loose-fill insulation can settle and become ineffective in crawlspaces; batts or rigid board are preferred."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "easy",
+        question: "What is a vapor barrier used for?",
+        answers: [
+          "To prevent all air flow",
+          "To control moisture migration",
+          "To block insects",
+          "To add color"
+        ],
+        correct: 1,
+        explanation: "Vapor barriers and retarders control moisture movement to prevent condensation and structural damage."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "easy",
+        question: "Where should the vapor barrier be placed on exterior walls?",
+        answers: [
+          "On the exterior side",
+          "In the middle of insulation",
+          "On the warm-side (interior)",
+          "It doesn't matter"
+        ],
+        correct: 2,
+        explanation: "Vapor barriers should be on the warm side (interior) of the insulation to prevent moisture accumulation."
+      },
+
+      // Insulation & Ventilation - Medium
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "medium",
+        question: "What is the minimum wall insulation R-value for Wisconsin?",
+        answers: [
+          "R-11",
+          "R-13",
+          "R-15",
+          "R-19"
+        ],
+        correct: 3,
+        explanation: "Wisconsin typically requires R-19 wall insulation to meet energy code requirements."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "medium",
+        question: "What is the air infiltration rate for a well-sealed dwelling?",
+        answers: [
+          "20 ACH (air changes per hour)",
+          "10 ACH",
+          "5 ACH",
+          "Less than 7 ACH"
+        ],
+        correct: 3,
+        explanation: "Energy-efficient dwelling construction targets air infiltration rates of less than 7 ACH at 50 Pa pressure."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "medium",
+        question: "What is continuous insulation?",
+        answers: [
+          "Insulation that covers the entire surface without gaps",
+          "Insulation between studs only",
+          "Spray foam only",
+          "Insulation that never needs replacement"
+        ],
+        correct: 0,
+        explanation: "Continuous insulation covers the entire surface of a wall or roof assembly without thermal bridges or gaps."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "medium",
+        question: "What is the purpose of a soffit vent?",
+        answers: [
+          "To provide inlet air for attic ventilation",
+          "To expel warm air",
+          "To prevent snow from accumulating",
+          "To reduce noise"
+        ],
+        correct: 0,
+        explanation: "Soffit vents provide intake airflow for attic ventilation systems, working with ridge vents for circulation."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "medium",
+        question: "How should insulation be installed around penetrations (pipes, wires)?",
+        answers: [
+          "Compress insulation tightly around them",
+          "Leave gaps and seal with caulk or foam",
+          "Leave gaps without sealing",
+          "Use only spray foam"
+        ],
+        correct: 1,
+        explanation: "Gaps around penetrations should be sealed with caulk or foam to maintain air sealing and thermal performance."
+      },
+
+      // Insulation & Ventilation - Hard
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "hard",
+        question: "What is the dew point and why is it important in insulation design?",
+        answers: [
+          "It's the temperature at which moisture condenses",
+          "It's the maximum temperature in a room",
+          "It's a brand of insulation",
+          "It's not important"
+        ],
+        correct: 0,
+        explanation: "Dew point is critical for insulation design; moisture condenses when temperature drops below the dew point, causing damage."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "hard",
+        question: "What is the permeance rating for low-perm vapor retarders?",
+        answers: [
+          "Greater than 10 perms",
+          "Less than 1 perm",
+          "Between 1-10 perms",
+          "No rating system exists"
+        ],
+        correct: 1,
+        explanation: "Low-perm (Class I) vapor retarders have a permeance rating of less than 0.1 perms."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "hard",
+        question: "What is the proper slope for crawlspace ventilation openings?",
+        answers: [
+          "Vertical only",
+          "45-degree angle",
+          "Horizontal only",
+          "Orientation doesn't matter"
+        ],
+        correct: 1,
+        explanation: "Crawlspace vents should be angled at approximately 45 degrees to prevent rain intrusion while allowing airflow."
+      },
+      {
+        category: "Insulation & Ventilation",
+        difficulty: "hard",
+        question: "What is the recommended attic ventilation strategy in mixed climates?",
+        answers: [
+          "Maximize ventilation always",
+          "Minimize ventilation always",
+          "Ventilate to exterior in summer, minimize infiltration in winter",
+          "No ventilation needed"
+        ],
+        correct: 2,
+        explanation: "Mixed climates benefit from controlled ventilation that maximizes air movement in summer and minimizes winter infiltration."
+      }
+    ];
+
+    let currentCategory = "Building";
+    let currentDifficulty = "easy";
+    let startDifficulty = "easy";
+    let currentQuestion = null;
+    let score = 0;
+    let questionCount = 0;
+    let answeredQuestions = [];
+    let quizStarted = false;
+
+    function setStartDifficulty(difficulty) {
+      startDifficulty = difficulty;
+      document.querySelectorAll("#startScreen .difficulty-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+      event.target.classList.add("active");
+    }
+
+    function startQuiz() {
+      quizStarted = true;
+      currentDifficulty = startDifficulty;
+      score = 0;
+      questionCount = 0;
+      answeredQuestions = [];
+      
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      document.getElementById("gameOverScreen").classList.add("hidden");
+      
+      updateCategoryBadges();
+      updateDifficultyButtons();
+      loadQuestions();
+      nextQuestion();
+    }
+
+    function updateCategoryBadges() {
+      const categories = ["Building", "HVAC", "Roofing", "Insulation & Ventilation"];
+      const badgesDiv = document.getElementById("categoryBadges");
+      badgesDiv.innerHTML = "";
+      
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "category-btn" + (cat === currentCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => setCategory(cat);
+        badgesDiv.appendChild(btn);
+      });
+    }
+
+    function updateDifficultyButtons() {
+      const difficulties = ["easy", "medium", "hard"];
+      difficulties.forEach(diff => {
+        const btn = document.getElementById("diff" + diff.charAt(0).toUpperCase() + diff.slice(1));
+        btn.classList.remove("active");
+        if (diff === currentDifficulty) {
+          btn.classList.add("active");
+        }
+      });
+    }
+
+    function setCategory(category) {
+      currentCategory = category;
+      updateCategoryBadges();
+      nextQuestion();
+    }
+
+    function setDifficulty(difficulty) {
+      currentDifficulty = difficulty;
+      updateDifficultyButtons();
+      nextQuestion();
+    }
+
+    function loadQuestions() {
+      const filtered = questions.filter(q => 
+        q.category === currentCategory && q.difficulty === currentDifficulty
+      );
+      document.getElementById("totalQuestionsNum").textContent = filtered.length;
+      document.getElementById("totalQuestions").textContent = filtered.length;
+    }
+
+    function nextQuestion() {
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "";
+      document.getElementById("explanation").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const filtered = questions.filter(q => 
+        q.category === currentCategory && q.difficulty === currentDifficulty
+      );
+      
+      currentQuestion = filtered[Math.floor(Math.random() * filtered.length)];
+      questionCount++;
+
+      document.getElementById("currentQuestionNum").textContent = questionCount;
+      document.getElementById("question").innerHTML = currentQuestion.question + 
+        `<span class="difficulty-badge ${currentQuestion.difficulty}">${currentQuestion.difficulty.toUpperCase()}</span>`;
+
+      const answersDiv = document.getElementById("answers");
+      answersDiv.innerHTML = "";
+
+      currentQuestion.answers.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.className = "answer-btn";
+        btn.onclick = () => checkAnswer(index, btn);
+        answersDiv.appendChild(btn);
+      });
+
+      updateProgressBar();
+    }
+
+    function checkAnswer(selectedIndex, button) {
+      const buttons = document.querySelectorAll(".answer-btn");
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === currentQuestion.correct) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const feedbackDiv = document.getElementById("feedback");
+      if (selectedIndex === currentQuestion.correct) {
+        score++;
+        feedbackDiv.textContent = "✓ Correct!";
+        feedbackDiv.className = "correct-msg";
+      } else {
+        button.classList.add("wrong");
+        feedbackDiv.textContent = "✗ Incorrect.";
+        feedbackDiv.className = "wrong-msg";
+      }
+
+      document.getElementById("score").textContent = score;
+      document.getElementById("explanation").textContent = currentQuestion.explanation;
+      document.getElementById("nextBtn").style.display = "block";
+      
+      answeredQuestions.push({
+        question: currentQuestion.question,
+        correct: selectedIndex === currentQuestion.correct
+      });
+    }
+
+    function updateProgressBar() {
+      const totalQuestions = parseInt(document.getElementById("totalQuestions").textContent);
+      const progress = (questionCount / totalQuestions) * 100;
+      document.getElementById("progressBar").style.width = progress + "%";
+    }
+
+    function endQuiz() {
+      showGameOver();
+    }
+
+    function showGameOver() {
+      const totalQuestions = parseInt(document.getElementById("totalQuestions").textContent);
+      const accuracy = Math.round((score / totalQuestions) * 100);
+      
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("gameOverScreen").classList.remove("hidden");
+      
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalTotal").textContent = totalQuestions;
+      document.getElementById("correctCount").textContent = score;
+      document.getElementById("accuracyPercent").textContent = accuracy;
+      document.getElementById("finalDifficulty").textContent = currentDifficulty.toUpperCase();
+      document.getElementById("questionsAttempted").textContent = totalQuestions;
+      
+      // Set percentage ring color based on accuracy
+      const percentageRing = document.getElementById("percentageRing");
+      let ringClass = "poor";
+      if (accuracy >= 80) ringClass = "excellent";
+      else if (accuracy >= 70) ringClass = "good";
+      else if (accuracy >= 60) ringClass = "average";
+      
+      percentageRing.textContent = accuracy + "%";
+      percentageRing.className = "percentage-ring " + ringClass;
+      
+      // Save to localStorage
+      saveScore({
+        category: currentCategory,
+        difficulty: currentDifficulty,
+        score: score,
+        total: totalQuestions,
+        accuracy: accuracy,
+        date: new Date().toLocaleDateString()
+      });
+    }
+
+    function saveScore(scoreData) {
+      let scores = JSON.parse(localStorage.getItem("udc_scores")) || [];
+      scores.push(scoreData);
+      localStorage.setItem("udc_scores", JSON.stringify(scores));
+    }
+
+    function resetQuiz() {
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("gameOverScreen").classList.add("hidden");
+      
+      score = 0;
+      questionCount = 0;
+      answeredQuestions = [];
+      quizStarted = false;
+      
+      document.getElementById("score").textContent = "0";
+      document.getElementById("progressBar").style.width = "0%";
+    }
+
+    // Initialize
+    window.addEventListener('load', () => {
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("gameOverScreen").classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
